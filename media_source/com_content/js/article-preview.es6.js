@@ -39,12 +39,19 @@
 
     const style = parentDocument.createElement('style');
     style.textContent = `
-      .article-preview-share {
+      .joomla-modal .modal-header {
+        position: relative;
+      }
+      .joomla-modal .article-preview-share {
         align-items: center;
         display: flex;
         flex: 0 0 auto;
-        margin-left: auto !important;
-        margin-right: 0 !important;
+        margin: 0 !important;
+        position: absolute;
+        right: 3.5rem;
+        top: 50%;
+        transform: translateY(-50%);
+        width: auto;
       }
       .article-preview-share__status {
         clip: rect(0, 0, 0, 0);
