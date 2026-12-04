@@ -139,11 +139,11 @@ class PreviewTokenService
     private function normaliseKeys(array $keys): array
     {
         foreach ($keys as $keyId => $keyData) {
-            if ($keyData instanceof \\stdClass) {
+            if ($keyData instanceof \stdClass) {
                 $keyData = (array) $keyData;
             }
 
-            if (!\\is_array($keyData)) {
+            if (!\is_array($keyData)) {
                 unset($keys[$keyId]);
 
                 continue;
