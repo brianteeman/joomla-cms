@@ -48,7 +48,7 @@
         flex: 0 0 auto;
         margin: 0 !important;
         position: absolute;
-        right: 3.5rem;
+        inset-inline-end: 3.5rem;
         top: 50%;
         transform: translateY(-50%);
         width: auto;
