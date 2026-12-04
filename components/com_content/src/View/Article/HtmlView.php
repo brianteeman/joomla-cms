@@ -98,13 +98,6 @@ class HtmlView extends BaseHtmlView
     protected $isPreview = false;
 
     /**
-     * The current preview URL.
-     *
-     * @var    string
-     */
-    protected $previewUrl = '';
-
-    /**
      * Execute and display a template script.
      *
      * @param   string  $tpl  The name of the template file to parse; automatically searches through the template paths.
@@ -130,10 +123,7 @@ class HtmlView extends BaseHtmlView
         $this->isPreview = (bool) $model->getState('article.preview', false);
 
         if ($this->isPreview) {
-            $this->previewUrl = Uri::getInstance()->toString();
-
             $wa = $app->getDocument()->getWebAssetManager();
-            $wa->registerAndUseStyle('com_content.article-preview', 'com_content/article-preview.css');
             $wa->registerAndUseScript('com_content.article-preview', 'com_content/article-preview.min.js', [], ['defer' => true], ['core']);
         }
         $this->user  = $user;
