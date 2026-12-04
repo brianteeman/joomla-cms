@@ -193,13 +193,12 @@ class ArticleModel extends ItemModel
                     ->join('LEFT', $db->quoteName('#__users', 'u'), $db->quoteName('u.id') . ' = ' . $db->quoteName('a.created_by'))
                     ->join('LEFT', $db->quoteName('#__categories', 'parent'), $db->quoteName('parent.id') . ' = ' . $db->quoteName('c.parent_id'))
                     ->join('LEFT', $db->quoteName('#__content_rating', 'v'), $db->quoteName('a.id') . ' = ' . $db->quoteName('v.content_id'))
-                    ->where(
-                        [
-                            $db->quoteName('a.id') . ' = :pk',
-                            $db->quoteName('c.published') . ' > 0',
-                        ]
-                    )
+                    ->where($db->quoteName('a.id') . ' = :pk')
                     ->bind(':pk', $pk, ParameterType::INTEGER);
+
+                if (!$isPreview) {
+                    $query->where($db->quoteName('c.published') . ' > 0');
+                }
 
                 // Filter by language
                 if ($this->getState('filter.language')) {
@@ -207,7 +206,8 @@ class ArticleModel extends ItemModel
                 }
 
                 if (
-                    !$user->authorise('core.edit.state', 'com_content.article.' . $pk)
+                    !$isPreview
+                    && !$user->authorise('core.edit.state', 'com_content.article.' . $pk)
                     && !$user->authorise('core.edit', 'com_content.article.' . $pk)
                 ) {
                     // Filter by start and end dates.
