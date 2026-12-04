@@ -123,9 +123,9 @@ class HtmlView extends BaseHtmlView
         $user = $this->getCurrentUser();
 
         /** @var ArticleModel $model */
-        $model       = $this->getModel();
-        $this->item  = $model->getItem();
-        $this->print = $app->getInput()->getBool('print', false);
+        $model           = $this->getModel();
+        $this->item      = $model->getItem();
+        $this->print     = $app->getInput()->getBool('print', false);
         $this->state     = $model->getState();
         $this->isPreview = (bool) $model->getState('article.preview', false);
 
