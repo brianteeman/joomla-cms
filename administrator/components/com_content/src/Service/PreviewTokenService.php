@@ -34,6 +34,7 @@ class PreviewTokenService
      */
     public function createToken(int $id, int $expiresInMinutes, array $keys = []): array
     {
+        $keys = $this->normaliseKeys($keys);
         $now       = time();
         $expiresAt = $now + ($expiresInMinutes * 60);
 
@@ -79,6 +80,7 @@ class PreviewTokenService
      */
     public function validateToken(string $token, int $id, array $keys): bool
     {
+        $keys  = $this->normaliseKeys($keys);
         $parts = explode('.', $token);
 
         if (\count($parts) !== 2) {
@@ -123,6 +125,34 @@ class PreviewTokenService
         $expectedSignature = $this->encode(hash_hmac('sha256', $payload, $key, true));
 
         return hash_equals($expectedSignature, $signature);
+    }
+
+    /**
+     * Normalise stored preview key data returned by the Registry.
+     *
+     * @param   array  $keys  The stored preview signing keys.
+     *
+     * @return  array
+     *
+     * @since   __DEPLOY_VERSION__
+     */
+    private function normaliseKeys(array $keys): array
+    {
+        foreach ($keys as $keyId => $keyData) {
+            if ($keyData instanceof \\stdClass) {
+                $keyData = (array) $keyData;
+            }
+
+            if (!\\is_array($keyData)) {
+                unset($keys[$keyId]);
+
+                continue;
+            }
+
+            $keys[$keyId] = $keyData;
+        }
+
+        return $keys;
     }
 
     /**
