@@ -407,12 +407,13 @@ class ArticleModel extends AdminModel implements WorkflowModelInterface, Version
         );
 
         $registry->set('preview_tokens', $result['keys']);
+        $attribs = (string) $registry;
 
         $query = $db->createQuery()
             ->update($db->quoteName('#__content'))
             ->set($db->quoteName('attribs') . ' = :attribs')
             ->where($db->quoteName('id') . ' = :id')
-            ->bind(':attribs', (string) $registry)
+            ->bind(':attribs', $attribs)
             ->bind(':id', $id, ParameterType::INTEGER);
 
         $db->setQuery($query);
