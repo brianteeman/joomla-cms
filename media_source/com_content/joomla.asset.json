@@ -98,11 +98,6 @@
     },
     {
       "name": "com_content.article-preview",
-      "type": "style",
-      "uri": "com_content/article-preview.css"
-    },
-    {
-      "name": "com_content.article-preview",
       "type": "script",
       "uri": "com_content/article-preview.min.js",
       "dependencies": [
