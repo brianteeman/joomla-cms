@@ -108,15 +108,16 @@
     urlField.addEventListener('click', () => urlField.select());
 
     copyButton.addEventListener('click', async () => {
+      const parentWindow = parentDocument.defaultView;
       let copied = false;
 
       try {
-        if (navigator.clipboard && window.isSecureContext) {
+        if (parentWindow.navigator.clipboard && parentWindow.isSecureContext) {
           try {
-            await navigator.clipboard.writeText(urlField.value);
+            await parentWindow.navigator.clipboard.writeText(urlField.value);
             copied = true;
           } catch (error) {
-            // Clipboard access can be denied inside an iframe. Try the fallback.
+            // Clipboard access can be denied. Try the document copy fallback.
           }
         }
 
@@ -125,14 +126,14 @@
           temporaryField.value = urlField.value;
           temporaryField.setAttribute('readonly', '');
           temporaryField.style.position = 'fixed';
-          temporaryField.style.opacity = '0';
+          temporaryField.style.insetInlineStart = '-9999px';
           parentDocument.body.appendChild(temporaryField);
 
           try {
+            parentWindow.focus();
             temporaryField.focus();
             temporaryField.select();
             temporaryField.setSelectionRange(0, temporaryField.value.length);
-            window.parent.focus();
             copied = parentDocument.execCommand('copy');
           } finally {
             temporaryField.remove();
