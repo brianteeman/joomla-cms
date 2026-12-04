@@ -40,8 +40,11 @@
     const style = parentDocument.createElement('style');
     style.textContent = `
       .article-preview-share {
+        align-items: center;
+        display: flex;
         flex: 0 0 auto;
-        margin-inline-start: auto;
+        margin-left: auto !important;
+        margin-right: 0 !important;
       }
       .article-preview-share__status {
         clip: rect(0, 0, 0, 0);
