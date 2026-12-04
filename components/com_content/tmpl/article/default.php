@@ -35,24 +35,6 @@ $currentDate       = Factory::getDate()->format('Y-m-d H:i:s');
 $isNotPublishedYet = $this->item->publish_up > $currentDate;
 $isExpired         = !is_null($this->item->publish_down) && $this->item->publish_down < $currentDate;
 ?>
-<?php if ($this->isPreview) : ?>
-    <div class="article-preview-bar" role="region" aria-label="<?php echo Text::_('COM_CONTENT_PREVIEW_BAR_LABEL'); ?>">
-        <span class="article-preview-bar__label"><?php echo Text::_('COM_CONTENT_PREVIEW_LABEL'); ?></span>
-        <input
-            class="article-preview-bar__url"
-            type="text"
-            value="<?php echo $this->escape($this->previewUrl); ?>"
-            readonly
-            aria-label="<?php echo Text::_('COM_CONTENT_PREVIEW_URL_LABEL'); ?>"
-        >
-        <button class="article-preview-bar__copy btn btn-primary" type="button"
-            data-copied="<?php echo $this->escape(Text::_('COM_CONTENT_PREVIEW_COPIED')); ?>"
-            data-failed="<?php echo $this->escape(Text::_('COM_CONTENT_PREVIEW_COPY_FAILED')); ?>">
-            <?php echo Text::_('COM_CONTENT_PREVIEW_COPY'); ?>
-        </button>
-        <span class="article-preview-bar__status" role="status" aria-live="polite"></span>
-    </div>
-<?php endif; ?>
 <div class="com-content-article item-page<?php echo $this->pageclass_sfx; ?>">
     <meta itemprop="inLanguage" content="<?php echo ($this->item->language === '*') ? Factory::getApplication()->get('language') : $this->item->language; ?>">
     <?php if ($this->params->get('show_page_heading')) : ?>
