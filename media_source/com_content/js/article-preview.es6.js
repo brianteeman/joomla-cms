@@ -32,9 +32,9 @@
           throw new Error('Copy command failed');
         }
 
-        status.textContent = Joomla.Text._('COM_CONTENT_PREVIEW_COPIED');
+        status.textContent = copyButton.dataset.copied;
       } catch (error) {
-        status.textContent = Joomla.Text._('COM_CONTENT_PREVIEW_COPY_FAILED');
+        status.textContent = copyButton.dataset.failed;
       }
     });
 
