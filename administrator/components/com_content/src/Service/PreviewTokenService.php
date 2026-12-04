@@ -34,29 +34,29 @@ class PreviewTokenService
      */
     public function createToken(int $id, int $expiresInMinutes, array $keys = []): array
     {
-        $now       = time();
+        $now       = \time();
         $expiresAt = $now + ($expiresInMinutes * 60);
 
         // Keep keys for previews that have not yet expired.
         foreach ($keys as $keyId => $keyData) {
-            if (!isset($keyData['exp']) || !is_int($keyData['exp']) || $keyData['exp'] <= $now) {
+            if (!isset($keyData['exp']) || !\is_int($keyData['exp']) || $keyData['exp'] <= $now) {
                 unset($keys[$keyId]);
             }
         }
 
-        $keyId = bin2hex(random_bytes(8));
-        $key   = random_bytes(32);
+        $keyId = \bin2hex(\random_bytes(8));
+        $key   = \random_bytes(32);
 
-        $payload = $this->encode(json_encode([
+        $payload = $this->encode(\json_encode([
             'id'  => $id,
             'exp' => $expiresAt,
             'kid' => $keyId,
         ], JSON_THROW_ON_ERROR));
 
-        $signature = $this->encode(hash_hmac('sha256', $payload, $key, true));
+        $signature = $this->encode(\hash_hmac('sha256', $payload, $key, true));
 
         $keys[$keyId] = [
-            'key' => base64_encode($key),
+            'key' => \base64_encode($key),
             'exp' => $expiresAt,
         ];
 
@@ -79,9 +79,9 @@ class PreviewTokenService
      */
     public function validateToken(string $token, int $id, array $keys): bool
     {
-        $parts = explode('.', $token);
+        $parts = \explode('.', $token);
 
-        if (count($parts) !== 2) {
+        if (\count($parts) !== 2) {
             return false;
         }
 
@@ -93,36 +93,36 @@ class PreviewTokenService
         }
 
         try {
-            $data = json_decode($decoded, true, 512, JSON_THROW_ON_ERROR);
+            $data = \json_decode($decoded, true, 512, JSON_THROW_ON_ERROR);
         } catch (\JsonException) {
             return false;
         }
 
         if (
-            !is_array($data)
+            !\is_array($data)
             || !isset($data['id'], $data['exp'], $data['kid'])
-            || !is_int($data['id'])
-            || !is_int($data['exp'])
-            || !is_string($data['kid'])
+            || !\is_int($data['id'])
+            || !\is_int($data['exp'])
+            || !\is_string($data['kid'])
             || $data['id'] !== $id
-            || time() >= $data['exp']
+            || \time() >= $data['exp']
             || !isset($keys[$data['kid']]['key'], $keys[$data['kid']]['exp'])
-            || !is_string($keys[$data['kid']]['key'])
-            || !is_int($keys[$data['kid']]['exp'])
+            || !\is_string($keys[$data['kid']]['key'])
+            || !\is_int($keys[$data['kid']]['exp'])
             || $keys[$data['kid']]['exp'] !== $data['exp']
         ) {
             return false;
         }
 
-        $key = base64_decode($keys[$data['kid']]['key'], true);
+        $key = \base64_decode($keys[$data['kid']]['key'], true);
 
-        if ($key === false || strlen($key) !== 32) {
+        if ($key === false || \strlen($key) !== 32) {
             return false;
         }
 
-        $expectedSignature = $this->encode(hash_hmac('sha256', $payload, $key, true));
+        $expectedSignature = $this->encode(\hash_hmac('sha256', $payload, $key, true));
 
-        return hash_equals($expectedSignature, $signature);
+        return \hash_equals($expectedSignature, $signature);
     }
 
     /**
@@ -136,7 +136,7 @@ class PreviewTokenService
      */
     private function encode(string $data): string
     {
-        return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
+        return \rtrim(\strtr(\base64_encode($data), '+/', '-_'), '=');
     }
 
     /**
@@ -150,16 +150,16 @@ class PreviewTokenService
      */
     private function decode(string $data): string|false
     {
-        if (!preg_match('/^[A-Za-z0-9_-]+$/', $data)) {
+        if (!\preg_match('/^[A-Za-z0-9_-]+$/', $data)) {
             return false;
         }
 
-        $remainder = strlen($data) % 4;
+        $remainder = \strlen($data) % 4;
 
         if ($remainder) {
-            $data .= str_repeat('=', 4 - $remainder);
+            $data .= \str_repeat('=', 4 - $remainder);
         }
 
-        return base64_decode(strtr($data, '-_', '+/'), true);
+        return \base64_decode(\strtr($data, '-_', '+/'), true);
     }
 }
