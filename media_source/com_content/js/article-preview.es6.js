@@ -17,6 +17,8 @@
     const copyButton = bar.querySelector('.article-preview-bar__copy');
     const status = bar.querySelector('.article-preview-bar__status');
 
+    urlField.addEventListener('click', () => urlField.select());
+
     const copyFallback = () => {
       urlField.focus();
       urlField.select();
