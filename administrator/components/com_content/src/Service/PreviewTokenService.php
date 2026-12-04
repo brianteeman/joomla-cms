@@ -34,7 +34,7 @@ class PreviewTokenService
      */
     public function createToken(int $id, int $expiresInMinutes, array $keys = []): array
     {
-        $keys = $this->normaliseKeys($keys);
+        $keys      = $this->normaliseKeys($keys);
         $now       = time();
         $expiresAt = $now + ($expiresInMinutes * 60);
 
