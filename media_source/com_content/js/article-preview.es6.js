@@ -108,22 +108,39 @@
     urlField.addEventListener('click', () => urlField.select());
 
     copyButton.addEventListener('click', async () => {
+      let copied = false;
+
       try {
         if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(urlField.value);
-        } else {
+          try {
+            await navigator.clipboard.writeText(urlField.value);
+            copied = true;
+          } catch (error) {
+            // Clipboard access can be denied inside an iframe. Try the fallback.
+          }
+        }
+
+        if (!copied) {
           const temporaryField = parentDocument.createElement('textarea');
           temporaryField.value = urlField.value;
+          temporaryField.setAttribute('readonly', '');
           temporaryField.style.position = 'fixed';
           temporaryField.style.opacity = '0';
           parentDocument.body.appendChild(temporaryField);
-          temporaryField.select();
-          const copied = parentDocument.execCommand('copy');
-          temporaryField.remove();
 
-          if (!copied) {
-            throw new Error('Copy command failed');
+          try {
+            temporaryField.focus();
+            temporaryField.select();
+            temporaryField.setSelectionRange(0, temporaryField.value.length);
+            window.parent.focus();
+            copied = parentDocument.execCommand('copy');
+          } finally {
+            temporaryField.remove();
           }
+        }
+
+        if (!copied) {
+          throw new Error('Copy command failed');
         }
 
         status.textContent = Joomla.Text._(strings.copied);
