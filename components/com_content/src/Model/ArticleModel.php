@@ -85,7 +85,7 @@ class ArticleModel extends ItemModel
             $attribs = $db->loadResult();
 
             if ($attribs !== null) {
-                $registry = new Registry($attribs);
+                $registry  = new Registry($attribs);
                 $isPreview = (new PreviewTokenService())->validateToken(
                     $token,
                     $pk,
