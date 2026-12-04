@@ -44,7 +44,6 @@ $isExpired         = !is_null($this->item->publish_down) && $this->item->publish
             value="<?php echo $this->escape($this->previewUrl); ?>"
             readonly
             aria-label="<?php echo Text::_('COM_CONTENT_PREVIEW_URL_LABEL'); ?>"
-            onclick="this.select()"
         >
         <button class="article-preview-bar__copy btn btn-primary" type="button"
             data-copied="<?php echo $this->escape(Text::_('COM_CONTENT_PREVIEW_COPIED')); ?>"
