@@ -17,10 +17,8 @@ use Joomla\CMS\Event\Content\ContentPrepareEvent;
 use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Language\Text;
-use Joomla\CMS\Layout\FileLayout;
 use Joomla\CMS\Layout\LayoutHelper;
 use Joomla\CMS\Plugin\PluginHelper;
-use Joomla\Event\DispatcherInterface;
 
 /** @var \Joomla\Component\Content\Site\View\Category\HtmlView $this */
 
