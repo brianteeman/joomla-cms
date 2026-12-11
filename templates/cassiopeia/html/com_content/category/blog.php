@@ -10,10 +10,10 @@
 
 defined('_JEXEC') or die;
 
-use Joomla\\CMS\\HTML\\HTMLHelper;
-use Joomla\\CMS\\Layout\\LayoutHelper;
+use Joomla\CMS\HTML\HTMLHelper;
+use Joomla\CMS\Layout\LayoutHelper;
 
-/** @var \\Joomla\\Component\\Content\\Site\\View\\Category\\HtmlView $this */
+/** @var \Joomla\Component\Content\Site\View\Category\HtmlView $this */
 
 $params = $this->params;
 
