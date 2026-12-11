@@ -10,8 +10,15 @@
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Event\Content\AfterDisplayEvent;
+use Joomla\CMS\Event\Content\AfterTitleEvent;
+use Joomla\CMS\Event\Content\BeforeDisplayEvent;
+use Joomla\CMS\Event\Content\ContentPrepareEvent;
+use Joomla\CMS\Factory;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Layout\LayoutHelper;
+use Joomla\CMS\Plugin\PluginHelper;
+use Joomla\Event\DispatcherInterface;
 
 /** @var \Joomla\Component\Content\Site\View\Category\HtmlView $this */
 
@@ -20,6 +27,7 @@ $params = $this->params;
 $numLeading = (int) $params->def('num_leading_articles', 1);
 $numIntro   = (int) $params->def('num_intro_articles', 4);
 $numLinks   = (int) $params->def('num_links', 4);
+$numItems   = $numLeading + $numIntro + $numLinks;
 
 $blogClass = $params->get('blog_class', '');
 
@@ -28,18 +36,90 @@ if ((int) $params->get('num_columns') > 1) {
     $blogClass .= (int) $params->get('num_columns');
 }
 
+// Retrieve articles separately for each child category, using Joomla's Category model.
+$sourceModel = $this->getModel();
+$dispatcher  = Factory::getContainer()->get(DispatcherInterface::class);
+
+PluginHelper::importPlugin('content', null, true, $dispatcher);
+
 ?>
 
 <div class="com-content-category-blog blog">
 
     <?php foreach ($this->category->getChildren() as $child) : ?>
         <?php
-        // Use the articles already retrieved and prepared by Joomla.
-        $childItems = [];
+        $childModel = Factory::getApplication()->bootComponent('com_content')
+            ->getMVCFactory()->createModel('Category', 'Site', ['ignore_request' => true]);
 
-        foreach ($this->items as $item) {
-            if ((int) $item->catid === (int) $child->id) {
-                $childItems[] = $item;
+        $childModel->setState('category.id', (int) $child->id);
+        $childModel->setState('params', $sourceModel->getState('params'));
+        $childModel->setState('list.limit', $numItems);
+        $childModel->setState('list.start', 0);
+        $childModel->setState('list.links', $numLinks);
+
+        foreach ([
+            'filter.published',
+            'filter.access',
+            'filter.language',
+            'filter.featured',
+            'list.direction',
+            'list.filter',
+            'filter.tag',
+            'filter.author_id',
+            'filter.author_id.include',
+        ] as $state) {
+            $childModel->setState($state, $sourceModel->getState($state));
+        }
+
+        // Each section displays articles directly assigned to this child category.
+        $childModel->setState('filter.subcategories', false);
+        $childModel->setState('filter.max_category_levels', 0);
+
+        $childItems = $numItems ? $childModel->getItems() : [];
+
+        if ($childItems === false) {
+            $childItems = [];
+        }
+
+        // Prepare the articles in the same way as Joomla's Category view.
+        foreach ($childItems as $item) {
+            $item->slug = $item->alias ? ($item->id . ':' . $item->alias) : $item->id;
+
+            // No link for ROOT category.
+            if ($item->parent_alias === 'root') {
+                $item->parent_id = null;
+            }
+
+            $item->event = new \stdClass();
+
+            if (!isset($item->text)) {
+                $item->text = $item->introtext;
+            }
+
+            $contentEventArguments = [
+                'context' => 'com_content.category',
+                'subject' => $item,
+                'params'  => $item->params,
+                'page'    => 0,
+            ];
+
+            $dispatcher->dispatch(
+                'onContentPrepare',
+                new ContentPrepareEvent('onContentPrepare', $contentEventArguments)
+            );
+
+            $item->introtext = $item->text;
+
+            $contentEvents = [
+                'afterDisplayTitle'    => new AfterTitleEvent('onContentAfterTitle', $contentEventArguments),
+                'beforeDisplayContent' => new BeforeDisplayEvent('onContentBeforeDisplay', $contentEventArguments),
+                'afterDisplayContent'  => new AfterDisplayEvent('onContentAfterDisplay', $contentEventArguments),
+            ];
+
+            foreach ($contentEvents as $resultKey => $event) {
+                $results = $dispatcher->dispatch($event->getName(), $event)->getArgument('result', []);
+
+                $item->event->{$resultKey} = trim(implode("\n", $results));
             }
         }
 
