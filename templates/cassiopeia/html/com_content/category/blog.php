@@ -36,26 +36,28 @@ if ((int) $params->get('num_columns') > 1) {
     $blogClass .= (int) $params->get('num_columns');
 }
 
-// Retrieve articles separately for each child category, using Joomla's Category model.
+// Retrieve articles separately for the parent and each child category.
 $sourceModel = $this->getModel();
 $dispatcher  = Factory::getContainer()->get(DispatcherInterface::class);
 
 PluginHelper::importPlugin('content', null, true, $dispatcher);
 
+$categories = array_merge([$this->category], $this->category->getChildren());
+
 ?>
 
 <div class="com-content-category-blog blog">
 
-    <?php foreach ($this->category->getChildren() as $child) : ?>
+    <?php foreach ($categories as $category) : ?>
         <?php
-        $childModel = Factory::getApplication()->bootComponent('com_content')
+        $categoryModel = Factory::getApplication()->bootComponent('com_content')
             ->getMVCFactory()->createModel('Category', 'Site', ['ignore_request' => true]);
 
-        $childModel->setState('category.id', (int) $child->id);
-        $childModel->setState('params', $sourceModel->getState('params'));
-        $childModel->setState('list.limit', $numItems);
-        $childModel->setState('list.start', 0);
-        $childModel->setState('list.links', $numLinks);
+        $categoryModel->setState('category.id', (int) $category->id);
+        $categoryModel->setState('params', $sourceModel->getState('params'));
+        $categoryModel->setState('list.limit', $numItems);
+        $categoryModel->setState('list.start', 0);
+        $categoryModel->setState('list.links', $numLinks);
 
         foreach ([
             'filter.published',
@@ -68,21 +70,21 @@ PluginHelper::importPlugin('content', null, true, $dispatcher);
             'filter.author_id',
             'filter.author_id.include',
         ] as $state) {
-            $childModel->setState($state, $sourceModel->getState($state));
+            $categoryModel->setState($state, $sourceModel->getState($state));
         }
 
-        // Each section displays articles directly assigned to this child category.
-        $childModel->setState('filter.subcategories', false);
-        $childModel->setState('filter.max_category_levels', 0);
+        // Each section displays articles directly assigned to its category.
+        $categoryModel->setState('filter.subcategories', false);
+        $categoryModel->setState('filter.max_category_levels', 0);
 
-        $childItems = $numItems ? $childModel->getItems() : [];
+        $categoryItems = $numItems ? $categoryModel->getItems() : [];
 
-        if ($childItems === false) {
-            $childItems = [];
+        if ($categoryItems === false) {
+            $categoryItems = [];
         }
 
         // Prepare the articles in the same way as Joomla's Category view.
-        foreach ($childItems as $item) {
+        foreach ($categoryItems as $item) {
             $item->slug = $item->alias ? ($item->id . ':' . $item->alias) : $item->id;
 
             // No link for ROOT category.
@@ -123,35 +125,35 @@ PluginHelper::importPlugin('content', null, true, $dispatcher);
             }
         }
 
-        $leadItems  = array_slice($childItems, 0, $numLeading);
-        $introItems = array_slice($childItems, $numLeading, $numIntro);
-        $linkItems  = array_slice($childItems, $numLeading + $numIntro, $numLinks);
+        $leadItems  = array_slice($categoryItems, 0, $numLeading);
+        $introItems = array_slice($categoryItems, $numLeading, $numIntro);
+        $linkItems  = array_slice($categoryItems, $numLeading + $numIntro, $numLinks);
         ?>
 
         <section class="com-content-category-blog__child">
 
-            <h2><?php echo $this->escape($child->title); ?></h2>
+            <h2><?php echo $this->escape($category->title); ?></h2>
 
             <?php if (
-                ($params->get('show_description') && $child->description)
-                || ($params->get('show_description_image') && $child->getParams()->get('image'))
+                ($params->get('show_description') && $category->description)
+                || ($params->get('show_description_image') && $category->getParams()->get('image'))
             ) : ?>
                 <div class="category-desc clearfix">
 
-                    <?php if ($params->get('show_description_image') && $child->getParams()->get('image')) : ?>
+                    <?php if ($params->get('show_description_image') && $category->getParams()->get('image')) : ?>
                         <?php echo LayoutHelper::render(
                             'joomla.html.image',
                             [
-                                'src' => $child->getParams()->get('image'),
-                                'alt' => empty($child->getParams()->get('image_alt')) && empty($child->getParams()->get('image_alt_empty'))
+                                'src' => $category->getParams()->get('image'),
+                                'alt' => empty($category->getParams()->get('image_alt')) && empty($category->getParams()->get('image_alt_empty'))
                                     ? false
-                                    : $child->getParams()->get('image_alt'),
+                                    : $category->getParams()->get('image_alt'),
                             ]
                         ); ?>
                     <?php endif; ?>
 
-                    <?php if ($params->get('show_description') && $child->description) : ?>
-                        <?php echo HTMLHelper::_('content.prepare', $child->description, '', 'com_content.category'); ?>
+                    <?php if ($params->get('show_description') && $category->description) : ?>
+                        <?php echo HTMLHelper::_('content.prepare', $category->description, '', 'com_content.category'); ?>
                     <?php endif; ?>
 
                 </div>
