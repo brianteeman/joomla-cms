@@ -10,7 +10,12 @@
 
 defined('_JEXEC') or die;
 
+use Joomla\\CMS\\HTML\\HTMLHelper;
+use Joomla\\CMS\\Layout\\LayoutHelper;
+
 /** @var \\Joomla\\Component\\Content\\Site\\View\\Category\\HtmlView $this */
+
+$params = $this->params;
 
 ?>
 
@@ -22,9 +27,28 @@ defined('_JEXEC') or die;
 
             <h2><?php echo $this->escape($child->title); ?></h2>
 
-            <?php if ($child->description) : ?>
-                <div class="category-desc">
-                    <?php echo $child->description; ?>
+            <?php if (
+                ($params->get('show_description') && $child->description)
+                || ($params->get('show_description_image') && $child->getParams()->get('image'))
+            ) : ?>
+                <div class="category-desc clearfix">
+
+                    <?php if ($params->get('show_description_image') && $child->getParams()->get('image')) : ?>
+                        <?php echo LayoutHelper::render(
+                            'joomla.html.image',
+                            [
+                                'src' => $child->getParams()->get('image'),
+                                'alt' => empty($child->getParams()->get('image_alt')) && empty($child->getParams()->get('image_alt_empty'))
+                                    ? false
+                                    : $child->getParams()->get('image_alt'),
+                            ]
+                        ); ?>
+                    <?php endif; ?>
+
+                    <?php if ($params->get('show_description') && $child->description) : ?>
+                        <?php echo HTMLHelper::_('content.prepare', $child->description, '', 'com_content.category'); ?>
+                    <?php endif; ?>
+
                 </div>
             <?php endif; ?>
 
