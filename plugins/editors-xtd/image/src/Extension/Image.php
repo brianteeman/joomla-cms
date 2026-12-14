@@ -18,9 +18,7 @@ use Joomla\CMS\Plugin\CMSPlugin;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Event\SubscriberInterface;
 
-// phpcs:disable PSR1.Files.SideEffects
 \defined('_JEXEC') or die;
-// phpcs:enable PSR1.Files.SideEffects
 
 /**
  * Editor Image button
@@ -130,7 +128,7 @@ final class Image extends CMSPlugin implements SubscriberInterface
                         ',',
                         ComponentHelper::getParams('com_media')->get(
                             'image_extensions',
-                            'bmp,gif,jpg,jpeg,png,webp'
+                            'bmp,gif,jpg,jpeg,png,webp,avif,jxl'
                         )
                     )
                 );
