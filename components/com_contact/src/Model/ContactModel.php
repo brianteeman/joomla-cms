@@ -300,7 +300,7 @@ class ContactModel extends FormModel
         $groups    = $user->getAuthorisedViewLevels();
         $published = $this->getState('filter.published');
         $query     = $db->createQuery();
-        $params    = clone $params;
+        $params    = $this->getState('params');
 
         // If we are showing a contact list, then the contact parameters take priority
         // So merge the contact parameters with the merged parameters
