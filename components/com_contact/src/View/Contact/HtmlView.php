@@ -184,6 +184,16 @@ class HtmlView extends BaseHtmlView implements UserFactoryAwareInterface
             }
         }
 
+        // Keep the contact list setting from the single contact menu item
+        if (
+            $active
+            && $active->component == 'com_contact'
+            && isset($active->query['view'], $active->query['id'])
+            && $active->query['view'] == 'contact'
+        ) {
+            $item->params->set('show_contact_list', $params->get('show_contact_list'));
+        }
+
         // Collect extra contact information when this information is required
         if ($item && $item->params->get('show_contact_list')) {
             // Get Category Model data
