@@ -312,8 +312,7 @@ class HtmlView extends BaseHtmlView implements UserFactoryAwareInterface
             foreach ($contacts as &$contact) {
                 $contact->link = Route::_(
                     RouteHelper::getContactRoute($contact->slug, $contact->catid, $contact->language)
-                    . '&Itemid=' . $active->id
-                );
+                ) . '&Itemid=' . $active->id;
             }
 
             $item->link = Route::_(RouteHelper::getContactRoute($item->slug, $item->catid, $item->language), false);
