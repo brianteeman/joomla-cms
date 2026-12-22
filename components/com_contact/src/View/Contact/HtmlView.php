@@ -316,7 +316,10 @@ class HtmlView extends BaseHtmlView implements UserFactoryAwareInterface
                 );
             }
 
-            $item->link = Route::_(RouteHelper::getContactRoute($item->slug, $item->catid, $item->language), false);
+            $item->link = Route::_(
+                RouteHelper::getContactRoute($item->slug, $item->catid, $item->language)
+                . '&Itemid=' . $active->id
+            );
         }
 
         // Process the content plugins.
