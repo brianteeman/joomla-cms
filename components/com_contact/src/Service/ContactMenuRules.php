@@ -65,7 +65,7 @@ class ContactMenuRules implements RulesInterface
             !$active
             || $active->component !== 'com_contact'
             || ($active->query['view'] ?? null) !== 'contact'
-            || count($segments) !== 1
+            || \count($segments) !== 1
         ) {
             return;
         }
